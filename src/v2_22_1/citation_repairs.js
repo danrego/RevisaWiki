@@ -13,6 +13,13 @@ function v2221CitationEditsPlan(source,edits,cfg={}) {
 }
 // Changes are bound to the pinned reader and to literal, nonconflicting fields.
 function v2221CitationPreferredKey(key,reader) {
+ const v22221PeriodicalRoles=v222CitationRoles(key,reader);
+ if(v22221PeriodicalRoles.length===1&&v22221PeriodicalRoles[0]==='Periodical'){
+  if(['jornal','periódico','revista'].includes(key))return key;
+  if(key==='journal')return 'periódico';
+  if(key==='newspaper')return 'jornal';
+  if(key==='magazine')return 'revista';
+ }
  const roleMap={Title:'título',URL:'url',Periodical:'obra',PublisherName:'publicado',AccessDate:'acessodata',ArchiveDate:'arquivodata',ArchiveURL:'arquivourl',Date:'data',Year:'ano',Language:'língua',Pages:'páginas',Page:'página',Volume:'volume',Issue:'número',Edition:'edição',Location:'local',Format:'formato',TitleType:'tipo'};
  const roles=v222CitationRoles(key,reader);if(roles.length!==1)return null;
  const matches=(pattern,value)=>{if(!pattern.includes('#'))return pattern===value;const [a,b]=pattern.split('#');return value.startsWith(a)&&value.endsWith(b)&&/^[1-9]\d*$/.test(value.slice(a.length,value.length-b.length||undefined));};
