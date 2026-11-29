@@ -1,6 +1,6 @@
 {
   "name": "revisawiki",
-  "version": "2.22.2+hotfix.1",
+  "version": "2.22.2+hotfix.2",
   "private": true,
   "description": "Revisão de wikitexto da Wikipédia em português",
   "license": "CC-BY-SA-4.0",
@@ -13,7 +13,7 @@
     "terser": "5.51.2"
   },
   "scripts": {
-    "test": "node tests/hotfix22221.cjs core && node tests/hotfix22221.cjs complete && node tests/hotfix22221_bootstrap.cjs",
+    "test": "node tests/hotfix22222.cjs && node tests/hotfix22222.cjs dist/2.22.2.2 complete && node tests/hotfix22222_bootstrap.cjs",
     "test:directed": "node tests/v2222/run_all.cjs",
     "test:focused": "node tests/v2222/infobox_regression.cjs",
     "test:complex": "node tests/v2222/legacy_regression.cjs",
@@ -82,7 +82,7 @@
     "test:current": "node tests/v2222/run_all.cjs",
     "test:current:ui": "node tests/v2222/ui_metadata.cjs",
     "test:previous2221": "node tests/v2221/run_all.cjs",
-    "build:hotfix": "node scripts/build_hotfix_v22221.cjs"
+    "build:hotfix": "node scripts/build_hotfix_v22222.cjs"
   },
-  "distributionRevision": "2.22.2.1"
+  "distributionRevision": "2.22.2.2"
 }
