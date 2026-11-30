@@ -1,17 +1,22 @@
 # RevisaWiki
 
-**RevisaWiki 2.22.2.2** corrige a organização de notas e referências.
+**RevisaWiki 2.23** reúne dois comandos no editor de código-fonte da Wikipédia em português. **Ajustar código** organiza wikitexto, notas, referências, infocaixas e rodapés. **Arquivar referências** encontra capturas existentes e as insere no rascunho.
 
-[Copiar e colar](dist/2.22.2.2/INDICE.md) · [Instalação](docs/2.22.2.2/Instalacao_RevisaWiki_v2_22_2_2.txt) · [Manual](docs/2.22.2.2/Documentacao_RevisaWiki_v2_22_2_2.wiki) · [Funcionalidades](docs/2.22.2.2/Funcionalidades_RevisaWiki_2_22_2_2.md) · [Versão publicada](https://github.com/danrego/RevisaWiki/releases/tag/v2.22.2.2)
+[Copiar e colar](dist/2.23.0/INDICE.md) · [Instalação](docs/2.23.0/Instalacao_RevisaWiki_v2_23_0.txt) · [Manual](docs/2.23.0/Documentacao_RevisaWiki_v2_23_0.wiki) · [Funcionalidades e exemplos](docs/2.23.0/Funcionalidades_RevisaWiki_2_23_0.md) · [Versão no GitHub](https://github.com/danrego/RevisaWiki/releases/tag/v2.23.0)
 
-Quando o artigo tem notas e citações, `{{Notas}}` ao lado de `{{Referências}}` ou `{{Referências|col=2}}` pode virar `{{Notas e referências}}`. A checagem reconhece `{{Nota de rodapé}}`. Se a ausência de notas for confirmada, fica apenas `{{Referências}}`. Quem usa a chamada fixa mantém o `common.js`.
+## O que chegou na 2.23
 
-A atualização foi testada com rascunhos reais, variações de sintaxe e prévias nativas. [Veja os testes do hotfix](docs/2.22.2.2/Relatorio_testes_RevisaWiki_v2_22_2_2.txt).
+- Busca na Wayback Machine e no Arquivo.pt, com andamento, cancelamento e opção de usar as capturas encontradas enquanto a fila está aberta.
+- Recuperação de datas e endereços de arquivo que o próprio código já permite confirmar.
+- Rodapés biográficos mais curtos com `{{NM}}` quando as categorias, as chaves e a autoridade são equivalentes.
+- Legendas descritivas simples sem ponto final em imagens, galerias e infocaixas conferidas.
+
+Depois de ajustar o rascunho, use **Mostrar alterações** para compará-lo e publique pelo editor. Quem usa a chamada fixa pode manter seu `common.js`. [Testes da versão](docs/2.23.0/Relatorio_testes_RevisaWiki_v2_23_0.txt).
 
 ## Desenvolvimento
 
-Use Node.js 24 ou superior e as dependências travadas no package-lock.json. Execute `npm test` para testar as duas distribuições. Para reproduzir o programa em um diretório novo, execute `node scripts/build_hotfix_v22222.cjs artifacts/hotfix-rebuild`. O programa é construído a partir da distribuição 2.22.2.1.
+Use Node.js 24 ou superior. Instale as dependências fixadas com `npm ci` e execute `npm test` para verificar as duas distribuições. Para reproduzir o programa em um diretório novo, execute `npm run build -- artifacts/revisawiki-223`. A construção usa a distribuição 2.22.2.2 e os módulos em `src/v2_23`.
 
-O arquivo completo é destinado aos testes locais. A publicação do repositório não publica nem instala páginas na Wikipédia.
+O arquivo completo reúne a biblioteca, a lógica e os catálogos para uso local. A instalação na Wikipédia usa os componentes separados indicados no índice.
 
-Licença: [CC BY-SA 4.0](LICENSE). Os avisos de terceiros estão preservados na distribuição.
+[Licença CC BY-SA 4.0](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES_2_22_2.md)

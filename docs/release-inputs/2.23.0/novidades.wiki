@@ -1,0 +1,86 @@
+== Novidades da 2.23 ==
+
+'''Arquivar referências''' procura cópias já guardadas na Wayback Machine e no Arquivo.pt. Abra '''Editar código-fonte''' ou use o atalho no menu do artigo. A busca aplica as capturas encontradas ao rascunho. Se você modificar uma referência durante a consulta, as outras ainda podem receber suas capturas.
+
+* '''Usar as capturas encontradas''' encerra a fila e aplica as capturas que já foram confirmadas.
+* '''Capturas aplicadas''' mostra os links inseridos. '''Mostrar alterações''' abre a comparação nativa.
+* '''Cancelar''' conserva o texto que está no editor. '''Desfazer arquivamento''' restaura os trechos que ainda correspondem à operação. O resumo mantém o texto que você escreveu e pode incluir '''Arquivamento de 3 referências'''.
+
+'''Ajustar código''' completa campos de arquivo que podem ser deduzidos do próprio texto, usa <code><nowiki>{{NM}}</nowiki></code> quando o rodapé biográfico produz as mesmas categorias e retira o ponto final de legendas descritivas simples.
+
+=== Referências que já têm arquivo ===
+
+A captura precisa corresponder à URL original. A data de consulta pode orientar a busca. Uma data de arquivo já registrada pede uma captura daquele dia. Uma cópia nova de uma fonte ativa é exibida como alternativa. Um aviso de inatividade com data e ligação inequívoca pode fornecer o valor de <code>datali</code>.
+
+A busca cobre notas, bancos de referências, bibliografia e leitura adicional. Algumas referências formadas por uma ligação simples recebem <code><nowiki>{{Webarchive}}</nowiki></code>. Entre os modelos conferidos estão Citar web, Citar jornal, Citar periódico, Citar livro, Citar enciclopédia, Citar relatório técnico, Citar podcast e Citar tweet.
+
+Em uma citação que já tem um endereço de arquivo completo, '''Ajustar código''' pode recuperar a data de captura diretamente do endereço. O exemplo usa uma URL fictícia.
+
+<syntaxhighlight lang="wikitext">
+{{Citar web|título=Texto de exemplo|url=https://www.example.org/fonte|arquivourl=https://web.archive.org/web/20201008030405/https://www.example.org/fonte}}
+</syntaxhighlight>
+
+<syntaxhighlight lang="wikitext">
+{{Citar web|título=Texto de exemplo|url=https://www.example.org/fonte|arquivourl=https://web.archive.org/web/20201008030405/https://www.example.org/fonte|arquivodata=2020-10-08}}
+</syntaxhighlight>
+
+O par <code>arquivourl</code> e <code>arquivodata</code> comporta endereços explícitos, inclusive os que levam a uma página de um PDF. Quando o modelo consegue reconstruir o mesmo endereço da Wayback Machine, a citação pode receber <code>wayb</code> com o carimbo da captura. Um valor como <code>urlmorta=usurped</code> conserva a proteção nativa. Quando o provedor oferece o título da página preservada, ele pode completar um campo vazio.
+
+A consulta usa os endereços públicos elegíveis somente após um clique em '''Arquivar referências'''. Endereços privados e links com credencial ou assinatura ficam fora da fila. Cada tentativa de rede tem prazo próprio. A duração depende da quantidade de fontes e da resposta dos serviços.
+
+{| class="wikitable"
+! No código !! Na revisão
+|-
+| <code><nowiki>|wayb=https://web.archive.org/web/20201008030405/https://www.example.org/fonte</nowiki></code>
+| '''Ajustar código''' pode mover a URL completa para <code>arquivourl</code> e preencher <code>arquivodata</code> quando a captura contém o endereço da fonte.
+|-
+| <code><nowiki>|arquivodata=8 de outubro de 2020</nowiki></code> sem endereço de arquivo
+| '''Arquivar referências''' procura a captura daquele dia. O dia escrito pelo editor permanece.
+|-
+| <code><nowiki>{{Webarchive|url=...|date=8 de outubro de 2020|url2=...|date2=9 de outubro de 2020}}</nowiki></code>
+| As duas datas podem virar <code>2020-10-08</code> e <code>2020-10-09</code> quando correspondem às respectivas capturas.
+|-
+| Um endereço do Arquivo.pt que abre a ficha JSON da captura
+| A busca usa os metadados para recuperar o endereço de reprodução do mesmo registro.
+|-
+| <code><nowiki><ref name="a">[https://www.example.org/fonte Fonte]</ref></nowiki></code>
+| A cópia pode entrar em <code><nowiki>{{Webarchive}}</nowiki></code> ao lado da ligação. <code>name="a"</code> e as reutilizações permanecem.
+|-
+| Uma citação com URLs diferentes em <code>url</code> e <code>capítulourl</code>
+| Cada captura fica associada ao endereço que ela contém. A cópia do capítulo pode ficar no par de campos da citação, com a cópia da obra na chamada adjacente de Webarchive.
+|-
+| <code><nowiki>{{Dead link|date=November 2019}}</nowiki></code> junto de uma fonte identificada
+| A data de constatação pode entrar em <code>datali=novembro de 2019</code>. A data da captura fica em seu próprio campo.
+|}
+
+=== Rodapé de biografia ===
+
+Quando o artigo já estabelece as categorias e a ordenação, uma chamada de <code><nowiki>{{NM}}</nowiki></code> pode reunir esses elementos com o controle de autoridade. Os anos continuam documentados na biografia. As categorias com chave individual ficam depois da chamada. Uma autoridade que traz parâmetros manuais permanece na sua forma original.
+
+<syntaxhighlight lang="wikitext">
+{{Controle de autoridade}}
+{{Portal3|Biografias}}
+{{ORDENAÇÃOPADRÃO:Exemplo, Pessoa}}
+[[Categoria:Nascidos em 1990]]
+[[Categoria:Pessoas vivas]]
+</syntaxhighlight>
+
+<syntaxhighlight lang="wikitext">
+{{NM|1990|VIVA|Exemplo, Pessoa}}
+
+{{Portal3|Biografias}}
+</syntaxhighlight>
+
+=== Legendas de imagens ===
+
+Uma legenda como “Vista da cidade.” pode ficar “Vista da cidade” em miniaturas, galerias e campos de legenda conferidos das infocaixas de biografia, futebol, cinema e atuação. Abreviaturas, iniciais e sequências de frases mantêm a pontuação. O nome do ficheiro, as opções, o texto alternativo e o destino do link ficam preservados.
+
+<syntaxhighlight lang="wikitext">
+[[Ficheiro:Vista.jpg|miniatura|240px|alt=Telhados vistos de cima|Vista da cidade.]]
+</syntaxhighlight>
+
+<syntaxhighlight lang="wikitext">
+[[Ficheiro:Vista.jpg|miniatura|240px|alt=Telhados vistos de cima|Vista da cidade]]
+</syntaxhighlight>
+
+[https://archive.org/help/wayback_api.php API da Wayback Machine] · [https://github.com/arquivo/pwa-technologies/wiki/Arquivo.pt-API API do Arquivo.pt] · [[Wikipédia:Livro de estilo#Imagens|Livro de estilo para imagens]] · [[Predefinição:NM/doc|Documentação de NM]]
