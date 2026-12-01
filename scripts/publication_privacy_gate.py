@@ -84,6 +84,8 @@ APPROVED_PUBLIC_CSS_PROPERTIES={
 # after whitespace formatting. Approval requires the entire reviewed runtime,
 # its exact byte count and both exact fragment hashes, each occurring once.
 APPROVED_RUNTIME_OBJECT_KEYS={
+ '4d6a64aa8397687574ac023e9c5114ec5d98b5ca7317839d1fe361a2aed3d02c':{'bytes': 2095987, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
+ 'c63debd1b8d2605a849c1396b2bb3b8fc64dd10d5d388b3d882e5bcb4bc90dd0':{'bytes': 6977462, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
  'a8296d952fe55cda715171dbfcf66ab0d4c9fa0271e0ddc34d79114a694074b2':{'bytes': 2094275, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
  '18df5c488dbda7c83a5791fa557b12563af382711bdf1c6f0eb0a8fcab306330':{'bytes': 6975750, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
  'faafb2ea946a80c23b87dd76fa708bcf8aa2cad9c25207e56cf5f4e856ad0e4e':{'bytes': 2091495, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},

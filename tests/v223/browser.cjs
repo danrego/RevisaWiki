@@ -14,6 +14,8 @@ const Driver = { Chrome: NativeChrome, Firefox: NativeFirefox }[browserName];
 assert(Driver);
 const driver = new Driver();
 const manifest = JSON.parse(fs.readFileSync(path.join(dist, 'MANIFESTO_RUNTIME.json')));
+const stem = 'v' + manifest.version.replaceAll('.', '_');
+const longDraft = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : null;
 const fixture = path.resolve(__dirname, '../v219/browser');
 const source1 = 'https://www.example.org/fontes/uma';
 const source2 = 'https://www.example.org/fontes/duas';
@@ -21,9 +23,9 @@ const date = '20201008030405';
 const html = fs.readFileSync(path.join(fixture, 'current_fixture.html'), 'utf8').replace('<nav>', '<nav id="p-cactions">')
     .replace('<!-- PRODUCTION_SCRIPTS -->', '<script src="/archive_fixture.js"></script><!-- PRODUCTION_SCRIPTS -->');
 const nativeSources = {
-    '/core.js': 'RevisaWiki_v2_23_0.js', '/complete.js': 'RevisaWiki_v2_23_0_completo.js',
-    '/Dados.js': 'RevisaWiki_v2_23_0_dados.js', '/Regras.js': 'RevisaWiki_v2_23_0_regras.js',
-    '/Catalogo.js': 'RevisaWiki_v2_23_0_catalogo.js',
+    '/core.js': 'RevisaWiki_' + stem + '.js', '/complete.js': 'RevisaWiki_' + stem + '_completo.js',
+    '/Dados.js': 'RevisaWiki_' + stem + '_dados.js', '/Regras.js': 'RevisaWiki_' + stem + '_regras.js',
+    '/Catalogo.js': 'RevisaWiki_' + stem + '_catalogo.js',
 };
 const bytes = new Map();
 for (const [url, file] of Object.entries(nativeSources)) {
@@ -49,11 +51,16 @@ const base = "'''Exemplo''' tem fontes.<ref name=\"uma\">" + cite(source1) + '</
 const double = base.replace('\n\n{{Referências}}', '\nOutra frase.<ref name="duas">' + cite(source2) + '</ref>\n\n{{Referências}}');
 const refAndImage = '[[Ficheiro:Vista.jpg|miniatura|Vista da cidade.]]\n\n' + base.replace(
     'título=Documento público', 'título=Documento público|wayb=https://web.archive.org/web/' + date + '/' + source1);
-function setup(current, scenario) {
+function setup(current, scenario, expected) {
     const qa = window.__rw219UI;
     const query = new URLSearchParams(location.search);
     qa.outbound = [];
+    qa.expectedDraft = expected;
     if (document.getElementById('wpTextbox1')) qa.write(current);
+    if (query.has('title')) {
+        mw.config.set('wgTitle', query.get('title'));
+        mw.config.set('wgPageName', query.get('title').replaceAll(' ', '_'));
+    }
     mw.config.set('wgUserLanguage', query.get('lang') || 'pt-br');
     if (query.has('section')) document.getElementById('wpSection').value = query.get('section');
     if (query.has('watch')) {
@@ -123,8 +130,11 @@ const server = http.createServer((request, reply) => {
     } else if (url.pathname === '/archive_fixture.js') {
         const args = new URL(request.headers.referer || 'http://test.example').searchParams;
         const flow = args.get('case') || 'plain';
-        const draft = ['partial', 'rebase'].includes(flow) ? double : flow === 'adjust' ? refAndImage : base;
-        reply.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end('(' + setup.toString() + ')(' + JSON.stringify(draft) + ',' + JSON.stringify(flow) + ');');
+        const draft = flow === 'long-adjust' ? longDraft.source :
+            ['partial', 'rebase'].includes(flow) ? double : flow === 'adjust' ? refAndImage : base;
+        const argsForSetup = [draft, flow, flow === 'long-adjust' ? longDraft.expected : null];
+        reply.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(
+            '(' + setup.toString() + ')(' + argsForSetup.map(value => JSON.stringify(value)).join(',') + ');');
     } else if (bytes.has(url.pathname)) {
         reply.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(bytes.get(url.pathname));
     } else reply.writeHead(404).end();
@@ -135,8 +145,8 @@ const tests = [];
 const check = (value, message) => { checks++; assert(value, message); };
 const read = async expression => JSON.parse(await driver.evaluate('JSON.stringify(' + expression + ')'));
 const click = selector => browserName === 'Firefox' ? clickFirefox(driver, selector) : driver.click(selector);
-async function wait(expression, description) {
-    const deadline = Date.now() + 30000;
+async function wait(expression, description, timeout = 30000) {
+    const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
         if (await read('Boolean(' + expression + ')')) return;
         await delay(70);
@@ -149,7 +159,8 @@ const control = '#revisawiki-archive';
 const idle = () => wait("document.querySelector('#revisawiki-archive')?.disabled===false", 'Archiving finished');
 async function load(type, extra = {}) {
     await driver.navigate(origin + '/?' + new URLSearchParams({ case: type, ...extra }));
-    if (extra.scenario !== 'view') await wait("window.RevisaWiki?.version==='2.23.0'&&document.querySelector('#revisawiki-archive')", 'Editor started');
+    if (extra.scenario !== 'view') await wait('window.RevisaWiki?.version===' + JSON.stringify(manifest.version) +
+        "&&document.querySelector('#revisawiki-archive')", 'Editor started');
 }
 async function test(id, action) {
     await action();
@@ -221,10 +232,27 @@ async function test(id, action) {
         await wait("location.pathname==='/w/index.php'&&window.__rw219UI?.read()?.includes('|arquivodata=2020-10-08')", 'Trusted launch started the editor lookup');
         check(await read('sessionStorage.getItem("RevisaWiki.archive.open.v1")===null'), 'Launch marker is one-shot');
     });
+    let longDraftResult;
+    if (longDraft) await test('long-draft-adjustment', async () => {
+        assert.notEqual(longDraft.source, longDraft.expected);
+        await load('long-adjust', { title: longDraft.title, watch: '1' });
+        check(await source() === longDraft.source, 'Exact saved revision entered in the local editor');
+        const started = performance.now();
+        await click('.ajg-run');
+        await wait('__rw219UI.read()===__rw219UI.expectedDraft', 'Exact verified draft applied', 180000);
+        const adjustedMs = Math.round(performance.now() - started);
+        check(await read('__rw219UI.outbound.length===0'), 'Long local analysis made no provider call');
+        if (longDraft.count > 0) {
+            await wait('new RegExp("^' + longDraft.count + '\\\\s").test(document.querySelector(".ajg-result-count")?.textContent.trim())',
+                'Applied adjustment count visible', 90000);
+            check(await summary() === 'Minúcias', 'Automatic summary was retained');
+        }
+        longDraftResult = { adjustedMs, countMs: Math.round(performance.now() - started) - adjustedMs };
+    });
     check(mutations === 0, 'No form or network mutations');
     check(driver.errors.length === 0 && driver.blocked.length === 0, 'No browser or resource errors');
     console.log(JSON.stringify({ version: manifest.version, browser: browserName, browserVersion: driver.version,
-        status: 'passed', cases: tests, checks, wikipediaWrites: 0 }));
+        status: 'passed', cases: tests, checks, longDraft: longDraftResult, wikipediaWrites: 0 }));
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
     await driver.close();
     await new Promise(resolve => server.close(resolve));

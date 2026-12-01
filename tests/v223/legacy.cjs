@@ -11,9 +11,12 @@ const { spawnSync } = require('node:child_process');
 const dist = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.23.0'));
 const suite = process.argv[3] || 'core';
 const base = path.resolve(__dirname, '..');
+const manifest = path.join(dist, 'MANIFESTO_RUNTIME.json');
+const { version } = require(manifest);
+const stem = 'v' + version.replaceAll('.', '_');
 process.env.REVISAWIKI_RELEASE_DIR = dist;
-process.env.REVISAWIKI_RELEASE_MANIFEST = path.join(dist, 'MANIFESTO_RUNTIME.json');
-process.env.REVISAWIKI_CURRENT_CORE = path.join(dist, 'RevisaWiki_v2_23_0' + (suite === 'complete' ? '_completo' : '') + '.js');
+process.env.REVISAWIKI_RELEASE_MANIFEST = manifest;
+process.env.REVISAWIKI_CURRENT_CORE = path.join(dist, 'RevisaWiki_' + stem + (suite === 'complete' ? '_completo' : '') + '.js');
 
 const candidates = {
     'core': [
@@ -43,12 +46,12 @@ Module._extensions['.cjs'] = function load(fileModule, file) {
     if (!names.has(file) && !adapterFiles.has(file)) return originalLoad(fileModule, file);
     let text = fs.readFileSync(file, 'utf8');
     if (file.endsWith('hotfix22222.cjs')) {
-        text = text.replaceAll('2.22.2.2', '2.23.0').replaceAll('v2_22_2_2', 'v2_23_0');
+        text = text.replaceAll('2.22.2.2', version).replaceAll('v2_22_2_2', stem);
     } else if (suite === 'bootstrap') {
-        text = text.replaceAll('2.22.1', '2.23.0').replaceAll('v2_22_1', 'v2_23_0');
+        text = text.replaceAll('2.22.1', version).replaceAll('v2_22_1', stem);
     } else {
         text = text.replace(/(?:assert\.equal\([^,\n]+\.version,|\.version[ \t]*===)[ \t]*['"]2\.22(?:\.[012]){1,2}['"]/g,
-            identity => identity.replace(/['"]2\.22(?:\.[012]){1,2}['"]/, "'2.23.0'"));
+            identity => identity.replace(/['"]2\.22(?:\.[012]){1,2}['"]/, JSON.stringify(version)));
         if (file.endsWith('citation_reference_quote_flow.cjs')) {
             // The 2.22.2.1 hotfix preserved jornal. Keep the quote and reference
             // assertions with that already-published field and adjustment count.

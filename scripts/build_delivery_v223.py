@@ -25,7 +25,7 @@ def json_bytes(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
 
 
-def validate(runtime, presave, quality):
+def validate(runtime, presave, quality, *, version=VERSION, gate='check_v223_presave.py'):
     raw = (runtime / 'MANIFESTO_RUNTIME.json').read_bytes()
     manifest = strict_json(raw)
     for name, expected in manifest['files'].items():
@@ -33,15 +33,15 @@ def validate(runtime, presave, quality):
         assert pin(value) == expected, name
         if not name.endswith('_completo.js'):
             assert len(value) < LIMIT, name
-    assert manifest['version'] == manifest['distributionRevision'] == VERSION
+    assert manifest['version'] == manifest['distributionRevision'] == version
     assert presave['status'] == 'passed' and presave['apiAction'] == 'parse' and presave['onlypst']
     assert not presave['authenticated'] and presave['wikipediaWrites'] == 0
-    assert presave['gateSha256'] == pin((ROOT / 'scripts/check_v223_presave.py').read_bytes())['sha256']
+    assert presave['gateSha256'] == pin((ROOT / 'scripts' / gate).read_bytes())['sha256']
     assert presave['parserClientSha256'] == pin((ROOT / 'scripts/check_wiki_presave_v2222.py').read_bytes())['sha256']
     digest = sha256(raw).hexdigest()
     assert presave['runtimeManifestSha256'] == quality['runtimeManifestSha256'] == digest
-    assert quality['version'] == VERSION and quality['status'] == 'passed' and quality['wikipediaWrites'] == 0
-    installable = set(manifest['files']) - {f'RevisaWiki_{STEM}_completo.js'}
+    assert quality['version'] == version and quality['status'] == 'passed' and quality['wikipediaWrites'] == 0
+    installable = set(manifest['files']) - {f"RevisaWiki_v{version.replace('.', '_')}_completo.js"}
     assert set(presave['scripts']) == installable
     for name in installable:
         assert presave['scripts'][name]['input'] == manifest['files'][name], name

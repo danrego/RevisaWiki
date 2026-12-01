@@ -6,9 +6,11 @@ const path = require('node:path');
 
 const folder = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.23.0'));
 const mode = process.argv[3] || 'core';
-const api = require(path.join(folder, 'RevisaWiki_v2_23_0' + (mode === 'complete' ? '_completo' : '') + '.js'));
+const { version } = require(path.join(folder, 'MANIFESTO_RUNTIME.json'));
+const stem = 'v' + version.replaceAll('.', '_');
+const api = require(path.join(folder, 'RevisaWiki_' + stem + (mode === 'complete' ? '_completo' : '') + '.js'));
 const previous = require('../../dist/2.22.2.2/RevisaWiki_v2_22_2_2.js');
-assert.equal(api.version, '2.23.0');
+assert.equal(api.version, version);
 const cfg = { ...api.defaults, namespaceNumber: 0, pageTitle: 'Pessoa Exemplo',
     contentModel: 'wikitext', autoPreview: false, registryDoiCheck: false };
 

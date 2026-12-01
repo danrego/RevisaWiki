@@ -5,8 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const distribution = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.23.0'));
 const bundle = process.argv[3] || 'core';
-const api = require(path.join(distribution, 'RevisaWiki_v2_23_0' + (bundle === 'complete' ? '_completo' : '') + '.js'));
-assert.equal(api.version, '2.23.0');
+const { version } = require(path.join(distribution, 'MANIFESTO_RUNTIME.json'));
+const stem = 'v' + version.replaceAll('.', '_');
+const api = require(path.join(distribution, 'RevisaWiki_' + stem + (bundle === 'complete' ? '_completo' : '') + '.js'));
+assert.equal(api.version, version);
 const cfg = { ...api.defaults, namespaceNumber: 0, pageTitle: 'Exemplo',
     contentModel: 'wikitext', autoPreview: false, registryDoiCheck: false };
 const original = 'https://www.example.org/fonte';
