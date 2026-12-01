@@ -8,8 +8,10 @@ const mode = process.argv[3] || 'core';
 assert(['core', 'complete'].includes(mode));
 const suffix = mode === 'complete' ? '_completo.js' : '.js';
 const before = require(path.join(__dirname, '../../dist/2.23.3/RevisaWiki_v2_23_3' + suffix));
-const after = require(path.join(dist, 'RevisaWiki_v2_23_4' + suffix));
-assert.equal(after.version, '2.23.4');
+const { version } = require(path.join(dist, 'MANIFESTO_RUNTIME.json'));
+assert(['2.23.4', '2.23.5'].includes(version));
+const after = require(path.join(dist, 'RevisaWiki_v' + version.replaceAll('.', '_') + suffix));
+assert.equal(after.version, version);
 const prefix = 'Parágrafo comum preservado integralmente.\n\n'.repeat(220);
 const examples = [
     '',

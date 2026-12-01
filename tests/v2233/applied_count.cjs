@@ -8,7 +8,7 @@ const dir = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.2
 const mode = process.argv[3] || 'core';
 assert(['core', 'complete'].includes(mode));
 const { version } = require(path.join(dir, 'MANIFESTO_RUNTIME.json'));
-assert(['2.23.3', '2.23.4'].includes(version));
+assert(['2.23.3', '2.23.4', '2.23.5'].includes(version));
 const api = require(path.join(dir, 'RevisaWiki_v' + version.replaceAll('.', '_') +
     (mode === 'complete' ? '_completo' : '') + '.js'));
 assert.equal(api.version, version);
