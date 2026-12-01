@@ -7,9 +7,11 @@ const dir = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.2
 const mode = process.argv[3] || 'core';
 assert(['core', 'complete'].includes(mode));
 const suffix = (mode === 'complete' ? '_completo' : '') + '.js';
-const api = require(path.join(dir, 'RevisaWiki_v2_23_5' + suffix));
+const { version } = require(path.join(dir, 'MANIFESTO_RUNTIME.json'));
+assert(['2.23.5', '2.23.6'].includes(version));
+const api = require(path.join(dir, 'RevisaWiki_v' + version.replaceAll('.', '_') + suffix));
 const previous = require(path.join(__dirname, '../../dist/2.23.4/RevisaWiki_v2_23_4' + suffix));
-assert.equal(api.version, '2.23.5');
+assert.equal(api.version, version);
 const options = { ...api.defaults, namespaceNumber: 0, pageTitle: 'Exemplo',
     contentModel: 'wikitext', autoPreview: false, registryDoiCheck: false };
 const calculate = (source, cfg = options) => api.calculate({ kind: 'adjust', source, originalSource: source, options: cfg });

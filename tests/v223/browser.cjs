@@ -17,7 +17,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(dist, 'MANIFESTO_RUNTIME.j
 const stem = 'v' + manifest.version.replaceAll('.', '_');
 const suppliedDrafts = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : null;
 const longDrafts = suppliedDrafts ? [].concat(suppliedDrafts) : [];
-const immediateCount = ['2.23.3', '2.23.4', '2.23.5'].includes(manifest.version);
+const immediateCount = ['2.23.3', '2.23.4', '2.23.5', '2.23.6'].includes(manifest.version);
 const fixture = path.resolve(__dirname, '../v219/browser');
 const source1 = 'https://www.example.org/fontes/uma';
 const source2 = 'https://www.example.org/fontes/duas';
@@ -263,7 +263,7 @@ async function test(id, action) {
                 const jobs = await read('__rw219UI.nativeWitnessJobs.map(value=>value.job.kind)');
                 check(jobs.includes('adjust') && !jobs.includes('final-count') && !jobs.includes('presentation'),
                     'The editor did not request another counting job');
-                if (['2.23.4', '2.23.5'].includes(manifest.version)) {
+                if (['2.23.4', '2.23.5', '2.23.6'].includes(manifest.version)) {
                     check(first.status === 'Código ajustado.', 'Completion message and count arrived together');
                     check(await read('__rw219UI.nativeWitnessJobs.filter(row=>row.job.kind==="adjust").length===1' +
                         '&&!__rw219UI.nativeWitnessJobs.some(row=>row.job.v2215Checkpoint)'),
