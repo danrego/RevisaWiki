@@ -7,8 +7,11 @@ const { fixtures } = require('../v2222/count_soundness_properties.cjs');
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.23.3'));
 const mode = process.argv[3] || 'core';
 assert(['core', 'complete'].includes(mode));
-const api = require(path.join(dir, 'RevisaWiki_v2_23_3' + (mode === 'complete' ? '_completo' : '') + '.js'));
-assert.equal(api.version, '2.23.3');
+const { version } = require(path.join(dir, 'MANIFESTO_RUNTIME.json'));
+assert(['2.23.3', '2.23.4'].includes(version));
+const api = require(path.join(dir, 'RevisaWiki_v' + version.replaceAll('.', '_') +
+    (mode === 'complete' ? '_completo' : '') + '.js'));
+assert.equal(api.version, version);
 const cfg = { ...api.defaults, namespaceNumber: 0, pageTitle: 'Exemplo',
     contentModel: 'wikitext', autoPreview: false, registryDoiCheck: false };
 const checks = [];

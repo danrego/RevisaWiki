@@ -17,7 +17,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(dist, 'MANIFESTO_RUNTIME.j
 const stem = 'v' + manifest.version.replaceAll('.', '_');
 const suppliedDrafts = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : null;
 const longDrafts = suppliedDrafts ? [].concat(suppliedDrafts) : [];
-const immediateCount = manifest.version === '2.23.3';
+const immediateCount = ['2.23.3', '2.23.4'].includes(manifest.version);
 const fixture = path.resolve(__dirname, '../v219/browser');
 const source1 = 'https://www.example.org/fontes/uma';
 const source2 = 'https://www.example.org/fontes/duas';
@@ -64,7 +64,8 @@ function setup(current, scenario, expected) {
             if (qa.firstApplied || qa.read() !== qa.expectedDraft) return;
             const count = document.querySelector('.ajg-result-count');
             qa.firstApplied = { count: count?.textContent, hidden: count?.hidden,
-                pending: window.RevisaWiki?.processing?.counting === true };
+                pending: window.RevisaWiki?.processing?.counting === true,
+                status: document.querySelector('.ajg-status')?.textContent };
         }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
     }
     if (document.getElementById('wpTextbox1')) qa.write(current);
@@ -262,6 +263,12 @@ async function test(id, action) {
                 const jobs = await read('__rw219UI.nativeWitnessJobs.map(value=>value.job.kind)');
                 check(jobs.includes('adjust') && !jobs.includes('final-count') && !jobs.includes('presentation'),
                     'The editor did not request another counting job');
+                if (manifest.version === '2.23.4') {
+                    check(first.status === 'Código ajustado.', 'Completion message and count arrived together');
+                    check(await read('__rw219UI.nativeWitnessJobs.filter(row=>row.job.kind==="adjust").length===1' +
+                        '&&!__rw219UI.nativeWitnessJobs.some(row=>row.job.v2215Checkpoint)'),
+                        'One editor calculation for an accepted result');
+                }
                 const results = await read('__rw219UI.workerResults.filter(row=>row.result.text===' +
                     '__rw219UI.expectedDraft).map(row=>row.result.retainedAdjustments?.count)');
                 check(results.includes(longDraft.count), 'Worker returned the draft and its count together');

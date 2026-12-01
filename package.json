@@ -1,6 +1,6 @@
 {
   "name": "revisawiki",
-  "version": "2.23.3",
+  "version": "2.23.4",
   "private": true,
   "description": "Revisão de wikitexto da Wikipédia em português",
   "license": "CC-BY-SA-4.0",
@@ -13,7 +13,7 @@
     "terser": "5.51.2"
   },
   "scripts": {
-    "test": "node tests/v2233/applied_count.cjs dist/2.23.3 core && node tests/v2233/applied_count.cjs dist/2.23.3 complete && node tests/v223/run.cjs dist/2.23.3",
+    "test": "node tests/v2234/analysis_reads.cjs dist/2.23.4 core && node tests/v2234/analysis_reads.cjs dist/2.23.4 complete && node tests/v2233/applied_count.cjs dist/2.23.4 core && node tests/v2233/applied_count.cjs dist/2.23.4 complete && node tests/v223/run.cjs dist/2.23.4",
     "test:directed": "node tests/v2222/run_all.cjs",
     "test:focused": "node tests/v2222/infobox_regression.cjs",
     "test:complex": "node tests/v2222/legacy_regression.cjs",
@@ -27,8 +27,8 @@
     "test:dependencies": "python3 scripts/setup_test_dependencies.py --check",
     "setup:test-dependencies": "python3 scripts/setup_test_dependencies.py",
     "test:integrity": "node tests/v2217/run_all.cjs",
-    "build": "node scripts/build_hotfix_v2233.cjs",
-    "build:index": "python3 scripts/build_delivery_hotfix_v2233.py",
+    "build": "node scripts/build_hotfix_v2234.cjs",
+    "build:index": "python3 scripts/build_delivery_hotfix_v2234.py",
     "test:previous2130": "node tests/v2130/run_all.cjs",
     "test:previous": "node tests/run_all.cjs",
     "test:previous261": "node tests/v261/run_all.cjs",
@@ -78,7 +78,7 @@
     "test:native-syntax": "node tests/v2220/native_syntax_cases.cjs && node tests/v2220/native_syntax_compatibility.cjs",
     "test:categories": "node tests/v2222/layout_inference.cjs",
     "test:previous2220": "node tests/v2220/run_all.cjs",
-    "build:current": "node scripts/build_hotfix_v2233.cjs",
+    "build:current": "node scripts/build_hotfix_v2234.cjs",
     "test:current": "npm test",
     "test:current:ui": "node tests/v2222/ui_metadata.cjs",
     "test:previous2221": "node tests/v2221/run_all.cjs",
@@ -87,7 +87,8 @@
     "test:presave:223": "python3 scripts/check_v223_presave.py",
     "test:presave:2231": "python3 scripts/check_v2231_presave.py",
     "test:presave:2232": "python3 scripts/check_v2232_presave.py",
-    "test:presave:2233": "python3 scripts/check_v2233_presave.py"
+    "test:presave:2233": "python3 scripts/check_v2233_presave.py",
+    "test:presave:2234": "python3 scripts/check_v2234_presave.py"
   },
-  "distributionRevision": "2.23.3"
+  "distributionRevision": "2.23.4"
 }
