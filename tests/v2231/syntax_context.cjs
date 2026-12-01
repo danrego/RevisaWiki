@@ -9,7 +9,8 @@ const dist = path.resolve(process.argv[2] || path.join(__dirname, '../../dist/2.
 const mode = process.argv[3] || 'core';
 const suffix = mode === 'complete' ? '_completo' : '';
 const previous = path.resolve(__dirname, '../../dist/2.23.0/RevisaWiki_v2_23_0' + suffix + '.js');
-const current = path.join(dist, 'RevisaWiki_v2_23_1' + suffix + '.js');
+const { version } = require(path.join(dist, 'MANIFESTO_RUNTIME.json'));
+const current = path.join(dist, 'RevisaWiki_v' + version.replaceAll('.', '_') + suffix + '.js');
 const methods = ['v24SyntaxContext', 'v219LegacyBraceStructure', 'v219LegacySyntaxProtected',
     'v262SyntaxQuotationScopes', 'v219WholeQuotedCodeRanges', 'scanProtectedView', 'maskProtected'];
 globalThis.__rwSyntaxProof = { scans: 0 };
@@ -37,7 +38,7 @@ function load(filename, measure = false) {
 
 const old = load(previous);
 const modern = load(current, true);
-assert.equal(modern.version, '2.23.1');
+assert.equal(modern.version, version);
 
 const pieces = [
     'Recepção em Qujing. 語 🧪\n', '[[Ligação|rótulo]]', '{{Interna|x={{Teste|a}}|r={{{1|v}}}}}',
@@ -64,7 +65,12 @@ let contexts = 0;
 function compareReaders(source) {
     for (const method of ['v219LegacyBraceStructure', 'v219LegacySyntaxProtected',
         'v262SyntaxQuotationScopes', 'v24SyntaxScan', 'v219WholeQuotedCodeRanges', 'scanProtectedView']) {
-        assert.deepEqual(modern[method](source), old[method](source), method);
+        const current = modern[method](source);
+        if (method === 'v262SyntaxQuotationScopes' && Object.hasOwn(current, 'locators')) {
+            assert.deepEqual(current.locators, []);
+            delete current.locators;
+        }
+        assert.deepEqual(current, old[method](source), method);
         scanned++;
     }
     const masked = api => {
