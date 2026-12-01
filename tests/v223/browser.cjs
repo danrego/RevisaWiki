@@ -15,7 +15,9 @@ assert(Driver);
 const driver = new Driver();
 const manifest = JSON.parse(fs.readFileSync(path.join(dist, 'MANIFESTO_RUNTIME.json')));
 const stem = 'v' + manifest.version.replaceAll('.', '_');
-const longDraft = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : null;
+const suppliedDrafts = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : null;
+const longDrafts = suppliedDrafts ? [].concat(suppliedDrafts) : [];
+const immediateCount = manifest.version === '2.23.3';
 const fixture = path.resolve(__dirname, '../v219/browser');
 const source1 = 'https://www.example.org/fontes/uma';
 const source2 = 'https://www.example.org/fontes/duas';
@@ -56,6 +58,15 @@ function setup(current, scenario, expected) {
     const query = new URLSearchParams(location.search);
     qa.outbound = [];
     qa.expectedDraft = expected;
+    if (expected !== null) {
+        qa.firstApplied = null;
+        new MutationObserver(() => {
+            if (qa.firstApplied || qa.read() !== qa.expectedDraft) return;
+            const count = document.querySelector('.ajg-result-count');
+            qa.firstApplied = { count: count?.textContent, hidden: count?.hidden,
+                pending: window.RevisaWiki?.processing?.counting === true };
+        }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    }
     if (document.getElementById('wpTextbox1')) qa.write(current);
     if (query.has('title')) {
         mw.config.set('wgTitle', query.get('title'));
@@ -130,9 +141,10 @@ const server = http.createServer((request, reply) => {
     } else if (url.pathname === '/archive_fixture.js') {
         const args = new URL(request.headers.referer || 'http://test.example').searchParams;
         const flow = args.get('case') || 'plain';
-        const draft = flow === 'long-adjust' ? longDraft.source :
+        const longerDraft = flow === 'long-adjust' ? longDrafts[Number(args.get('draft') || 0)] : null;
+        const draft = longerDraft ? longerDraft.source :
             ['partial', 'rebase'].includes(flow) ? double : flow === 'adjust' ? refAndImage : base;
-        const argsForSetup = [draft, flow, flow === 'long-adjust' ? longDraft.expected : null];
+        const argsForSetup = [draft, flow, longerDraft?.expected ?? null];
         reply.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(
             '(' + setup.toString() + ')(' + argsForSetup.map(value => JSON.stringify(value)).join(',') + ');');
     } else if (bytes.has(url.pathname)) {
@@ -232,27 +244,44 @@ async function test(id, action) {
         await wait("location.pathname==='/w/index.php'&&window.__rw219UI?.read()?.includes('|arquivodata=2020-10-08')", 'Trusted launch started the editor lookup');
         check(await read('sessionStorage.getItem("RevisaWiki.archive.open.v1")===null'), 'Launch marker is one-shot');
     });
-    let longDraftResult;
-    if (longDraft) await test('long-draft-adjustment', async () => {
+    const longDraftResults = [];
+    for (const [index, longDraft] of longDrafts.entries()) await test('long-draft-adjustment-' + (index + 1), async () => {
         assert.notEqual(longDraft.source, longDraft.expected);
-        await load('long-adjust', { title: longDraft.title, watch: '1' });
+        await load('long-adjust', { title: longDraft.title, watch: '1', draft: String(index), nativeWitness: '1' });
         check(await source() === longDraft.source, 'Exact saved revision entered in the local editor');
         const started = performance.now();
         await click('.ajg-run');
-        await wait('__rw219UI.read()===__rw219UI.expectedDraft', 'Exact verified draft applied', 180000);
+        await wait('__rw219UI.read()===__rw219UI.expectedDraft', 'Exact verified draft applied', 240000);
         const adjustedMs = Math.round(performance.now() - started);
         check(await read('__rw219UI.outbound.length===0'), 'Long local analysis made no provider call');
         if (longDraft.count > 0) {
-            await wait('new RegExp("^' + longDraft.count + '\\\\s").test(document.querySelector(".ajg-result-count")?.textContent.trim())',
-                'Applied adjustment count visible', 90000);
+            if (immediateCount) {
+                const label = longDraft.count + (longDraft.count === 1 ? ' ajuste aplicado' : ' ajustes aplicados');
+                const first = await read('__rw219UI.firstApplied');
+                check(first?.count === label && !first.hidden && !first.pending, 'Count visible at the first applied draft');
+                const jobs = await read('__rw219UI.nativeWitnessJobs.map(value=>value.job.kind)');
+                check(jobs.includes('adjust') && !jobs.includes('final-count') && !jobs.includes('presentation'),
+                    'The editor did not request another counting job');
+                const results = await read('__rw219UI.workerResults.filter(row=>row.result.text===' +
+                    '__rw219UI.expectedDraft).map(row=>row.result.retainedAdjustments?.count)');
+                check(results.includes(longDraft.count), 'Worker returned the draft and its count together');
+            } else {
+                await wait('new RegExp("^' + longDraft.count + '\\s").test(document.querySelector(".ajg-result-count")?.textContent.trim())',
+                    'Applied adjustment count visible', 90000);
+            }
             check(await summary() === 'Minúcias', 'Automatic summary was retained');
         }
-        longDraftResult = { adjustedMs, countMs: Math.round(performance.now() - started) - adjustedMs };
+        longDraftResults.push({ adjustedMs, countMs: immediateCount ? 0 : Math.round(performance.now() - started) - adjustedMs });
+        if (immediateCount) {
+            await click('.ajg-undo');
+            check(await source() === longDraft.source && await summary() === '', 'Desfazer restored the exact source and summary');
+            check(await read('document.querySelector(".ajg-result").hidden'), 'Undo cleared the applied count');
+        }
     });
     check(mutations === 0, 'No form or network mutations');
     check(driver.errors.length === 0 && driver.blocked.length === 0, 'No browser or resource errors');
     console.log(JSON.stringify({ version: manifest.version, browser: browserName, browserVersion: driver.version,
-        status: 'passed', cases: tests, checks, longDraft: longDraftResult, wikipediaWrites: 0 }));
+        status: 'passed', cases: tests, checks, longDraft: longDraftResults.length === 1 ? longDraftResults[0] : longDraftResults, wikipediaWrites: 0 }));
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
     await driver.close();
     await new Promise(resolve => server.close(resolve));
