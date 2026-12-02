@@ -247,6 +247,20 @@ APPROVED_RUNTIME_OBJECT_KEYS={
  '90e0e10539365e11c7bd24a9f9184484bf14ca5e7faf0e61354505371adcfddf':{'bytes': 2067375, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
  'a4a9651159637acfd85c5d5230e15b54145577b966afb82950e4957f2116e927':{'bytes': 6520065, 'tokens': {'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
 }
+# RevisaWiki 2.23.8 retains the previously reviewed JavaScript account
+# properties as expressions. Only these exact runtime bytes qualify.
+APPROVED_RUNTIME_OBJECT_KEYS.update({
+ 'b40605138c0230007cc4818c64e655c793a7e8d478c74f4f108836d1d8749f1d':{
+  'bytes':2096672,
+  'tokens':{'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d':1,
+            'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b':1},
+ },
+ '1cad63c3a988c426d1c00388874711520305e983d59ff0ca6bf1ee532c71a009':{
+  'bytes':7057450,
+  'tokens':{'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d':1,
+            'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b':1},
+ },
+})
 # Exact fictional URL-userinfo fixtures exercise URL grammar without real accounts.
 # Only reviewed complete source bytes and exact fictional URL literals qualify.
 # Some authority-spoofing negatives use public hostnames as userinfo; no personal identity is present.
