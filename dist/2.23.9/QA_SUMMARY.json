@@ -1,0 +1,58 @@
+{
+  "version": "2.23.9",
+  "status": "passed",
+  "runtimeManifestSha256": "698769ab1e9d9ce6afd2464a575946154698771f697c2ca769b22e41af5c3927",
+  "checks": {
+    "firefoxMain": 116,
+    "firefoxDrafts": 81,
+    "firefoxEditor": 84,
+    "firefoxLayout": 70,
+    "chromeMain": 62,
+    "installableFiles": 9,
+    "largeDraftComparison": [
+      {
+        "bytes": 157640,
+        "count": 49,
+        "testBaselineMs": 12816,
+        "testCandidateMs": 9308,
+        "separateCountMs": 0,
+        "textCountAndPreservationEqual": true
+      },
+      {
+        "bytes": 186807,
+        "count": 144,
+        "testBaselineMs": 26455,
+        "testCandidateMs": 19894,
+        "separateCountMs": 0,
+        "textCountAndPreservationEqual": true
+      },
+      {
+        "bytes": 162339,
+        "count": 686,
+        "testBaselineMs": 24033,
+        "testCandidateMs": 16140,
+        "separateCountMs": 0,
+        "textCountAndPreservationEqual": true
+      },
+      {
+        "bytes": 429564,
+        "count": 2,
+        "testBaselineMs": 25137,
+        "testCandidateMs": 18819,
+        "separateCountMs": 0,
+        "textCountAndPreservationEqual": true
+      }
+    ],
+    "reproducibleRuntime": true
+  },
+  "browserVersions": {
+    "Firefox": "161.0",
+    "Chrome": "158.0.8127.107"
+  },
+  "publicNotes": [
+    "O Firefox passou por 116 verificações do editor e 81 verificações em rascunhos. O Chrome passou pelas verificações principais.",
+    "Quatro rascunhos grandes tiveram texto, contagem e preservação iguais aos da versão publicada. A contagem chegou com o resultado em cada execução.",
+    "Os controles de novo tópico reproduzem a área de digitação recolhida por uma altura restaurada no editor de código-fonte. A combinação exata relatada na Esplanada segue sem confirmação."
+  ],
+  "wikipediaWrites": 0
+}

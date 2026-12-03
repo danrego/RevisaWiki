@@ -261,6 +261,11 @@ APPROVED_RUNTIME_OBJECT_KEYS.update({
             'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b':1},
  },
 })
+# RevisaWiki 2.23.9 retains both reviewed JavaScript properties.
+APPROVED_RUNTIME_OBJECT_KEYS.update({
+ '954dd71848a50cae355f69813c35a35e41ac1599a79295bda43f6757d2d26f26':{'bytes':2061027,'tokens':{'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
+ '44b2c34ad8fac63625e51a17c100d1c849de8529b51dea94647f4d913c824974':{'bytes':7083595,'tokens':{'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
+})
 # Exact fictional URL-userinfo fixtures exercise URL grammar without real accounts.
 # Only reviewed complete source bytes and exact fictional URL literals qualify.
 # Some authority-spoofing negatives use public hostnames as userinfo; no personal identity is present.
