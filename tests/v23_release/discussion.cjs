@@ -12,4 +12,5 @@ assert.equal(original.split(lock).length, 2, 'Run the unchanged historical discu
 const runner = new Module(historical, module);
 runner.filename = historical;
 runner.paths = Module._nodeModulePaths(path.dirname(historical));
-runner._compile(original.replace(lock, "assert.equal(api.version, '2.3');"), historical);
+const { version } = require(path.resolve(process.argv[2] || 'dist/2.3', 'MANIFESTO_RUNTIME.json'));
+runner._compile(original.replace(lock, 'assert.equal(api.version, ' + JSON.stringify(version) + ');'), historical);

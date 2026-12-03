@@ -14,7 +14,7 @@ function replaceOnce(before, after) {
 
 replaceOnce(
     "const optionalReadDeadline = manifest.version === '2.23.9' || manifest.baseVersion === '2.23.9';",
-    "assert.equal(manifest.version, '2.3'); const optionalReadDeadline = true;"
+    "assert(['2.3','2.4'].includes(manifest.version)); const optionalReadDeadline = true;"
 );
 replaceOnce("const archiveFeedback = ['2.23.8', '2.23.9'].includes(manifest.version);", 'const archiveFeedback = true;');
 replaceOnce("parameters.prop !== 'imageinfo' || !parameters.titles?.startsWith('Portal:')",
@@ -27,7 +27,8 @@ replaceOnce(marker, marker + String.raw`
             const malformed = '{{PD}}\n{{Marca de projeto|Ciência da computação|?}}\n';
             const repaired = '{{PD}}\n{{Marca de projeto|?|Ciência da computação|?|Biografia|?}}\n';
             await driver.navigate(origin + '/?scenario=talk');
-            await wait('window.RevisaWiki?.version==="2.3"&&!!document.querySelector(".ajg-run")','Talk editor started');
+            await wait('window.RevisaWiki?.version===' + JSON.stringify(manifest.version) +
+                '&&!!document.querySelector(".ajg-run")','Talk editor started');
             await driver.evaluate('__rw219UI.articleSource="{{Portal3|Biografias|Ciência da computação}}";' +
                 '__rw219UI.queryPageOverrides={[mw.config.get("wgPageName").replaceAll("_"," ")]:{revisions:[{revid:100,slots:{main:{contentmodel:"wikitext",content:'+JSON.stringify(malformed)+'}}}]}};' +
                 '__rw219UI.write('+JSON.stringify(malformed)+')');

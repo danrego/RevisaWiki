@@ -1,4 +1,4 @@
-"""Check the exact installable RevisaWiki 2.3 package using native pre-save parsing."""
+"""Check the exact installable RevisaWiki package using native pre-save parsing."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -11,10 +11,10 @@ from check_wiki_presave_v2222 import ENDPOINT, canonical, request_presave, stric
 VERSION = '2.3'
 
 
-def run(runtime, output):
+def run(runtime, output, version=VERSION):
     manifest_raw = (runtime / 'MANIFESTO_RUNTIME.json').read_bytes()
     manifest = strict_json(manifest_raw)
-    assert manifest['version'] == manifest['distributionRevision'] == VERSION
+    assert manifest['version'] == manifest['distributionRevision'] == version
     assert 'testBuild' not in manifest
     output.mkdir(exist_ok=False)
 
@@ -39,7 +39,7 @@ def run(runtime, output):
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         entries = dict(pool.map(verify, manifest['files'].items()))
-    receipt = {'kind': 'native-installable-script-pre-save', 'version': VERSION, 'status': 'passed',
+    receipt = {'kind': 'native-installable-script-pre-save', 'version': version, 'status': 'passed',
                'runtimeManifestSha256': pin(manifest_raw)['sha256'], 'endpoint': ENDPOINT,
                'gateSha256': pin(Path(__file__).read_bytes())['sha256'],
                'parserClientSha256': pin(Path(__file__).with_name('check_wiki_presave_v2222.py').read_bytes())['sha256'],
@@ -53,5 +53,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runtime', type=Path)
     parser.add_argument('receipt_dir', type=Path)
+    parser.add_argument('--version', choices=('2.3', '2.4'), default=VERSION)
     args = parser.parse_args()
-    run(args.runtime, args.receipt_dir)
+    run(args.runtime, args.receipt_dir, args.version)

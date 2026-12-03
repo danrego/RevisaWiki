@@ -8,16 +8,23 @@ const { spawnSync } = require('node:child_process');
 const parser = require('@babel/parser');
 
 const root = path.resolve(__dirname, '..');
-const version = '2.3';
+const args = process.argv.slice(2);
+const version = args.find(arg => arg.startsWith('--version='))?.slice('--version='.length) || '2.3';
+assert(['2.3', '2.3.1', '2.4'].includes(version), 'Choose 2.3, 2.3.1 or 2.4');
 const baseVersion = '2.23.9.1';
 const baseStem = baseVersion.replaceAll('.', '_');
 const stem = version.replaceAll('.', '_');
 const base = path.join(root, 'dist', baseVersion);
 const baselineManifestPin = '510fe40b6ee3ae3acb7123f61be46cd0cd5d91c8a2eb330155d75cb9c119d7c3';
 const overlayNames = ['performance', 'editor', 'infoboxes', 'collections', 'archive'];
-const args = process.argv.slice(2);
-const subset = args[1]?.startsWith('--overlays=') ? args[1].slice('--overlays='.length).split(',').filter(Boolean) : null;
-assert(args.length <= 2 && (args.length < 2 || subset !== null), 'Usage: build_v23_release.cjs OUTPUT [--overlays=list]');
+if (version !== '2.3') overlayNames.push('category_banner', 'reference_banner', 'adjustment_recovery');
+if (version === '2.4') overlayNames.push('structure24', 'notes24', 'biography24', 'inference24');
+const outputArgs = args.filter(arg => !arg.startsWith('--'));
+const flagNames = args.filter(arg => arg.startsWith('--')).map(arg => arg.split('=', 1)[0]);
+assert(outputArgs.length <= 1 && flagNames.every(flag => ['--version', '--overlays'].includes(flag)) &&
+    new Set(flagNames).size === flagNames.length && args.every(arg => !arg.startsWith('--') || arg.includes('=')),
+    'Usage: build_v23_release.cjs OUTPUT [--version=2.4] [--overlays=list]');
+const subset = args.find(arg => arg.startsWith('--overlays='))?.slice('--overlays='.length).split(',').filter(Boolean) ?? null;
 assert(!subset || subset.every(name => overlayNames.includes(name)) && new Set(subset).size === subset.length);
 const filesToLoad = overlayNames.filter(name => !subset || subset.includes(name)).map(name => 'src/v2_3_release/' + name + '.cjs');
 const overlays = filesToLoad.map(name => require(path.join(root, name)));
@@ -108,4 +115,4 @@ function build(output) {
     console.log(JSON.stringify({ version, files: generated.size, coreBytes: files[rename(prefix + '.js')].bytes }));
 }
 
-build(path.resolve(args[0] || path.join(root, 'artifacts', 'runtime-' + version)));
+build(path.resolve(outputArgs[0] || path.join(root, 'artifacts', 'runtime-' + version)));

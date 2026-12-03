@@ -166,7 +166,7 @@ def make_plan(app_root, package, project, rows, history, manifest_sha=""):
         if len(candidates) != 1:
             raise ValueError("An established supporting artifact is ambiguous: " + role)
         old = candidates[0]
-        title = re.sub(r"^RevisaWiki \d+(?:\.\d+){2,3}:", "RevisaWiki " + VERSION + ":", old["title"])
+        title = re.sub(r"^RevisaWiki \d+(?:\.\d+){1,3}:", "RevisaWiki " + VERSION + ":", old["title"])
         if title == old["title"] and not title.startswith("RevisaWiki " + VERSION + ":"):
             raise ValueError("An unexpected supporting title was preserved; review it first.")
         targets.append({

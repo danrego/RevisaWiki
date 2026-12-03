@@ -8,8 +8,9 @@ const distribution = path.resolve(process.argv[2] || 'dist/2.3');
 const complete = process.argv[3] === 'complete';
 const suffix = complete ? '_completo' : '';
 const base = require(path.resolve(__dirname, '../../dist/2.23.9.1/RevisaWiki_v2_23_9_1' + suffix + '.js'));
-const candidate = require(path.join(distribution, 'RevisaWiki_v2_3' + suffix + '.js'));
-assert.equal(candidate.version, '2.3');
+const { version } = require(path.join(distribution, 'MANIFESTO_RUNTIME.json'));
+const candidate = require(path.join(distribution, 'RevisaWiki_v' + version.replaceAll('.', '_') + suffix + '.js'));
+assert.equal(candidate.version, version);
 
 function result(api, source, title = 'Exemplo', options = {}) {
     const cfg = api.v210SerializableOptions(api.pageContextOptions({
