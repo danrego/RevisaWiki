@@ -1,6 +1,6 @@
 {
   "name": "revisawiki",
-  "version": "2.23.9+hotfix.1",
+  "version": "2.3.0",
   "private": true,
   "description": "Revisão de wikitexto da Wikipédia em português",
   "license": "CC-BY-SA-4.0",
@@ -13,7 +13,7 @@
     "terser": "5.51.2"
   },
   "scripts": {
-    "test": "node tests/v2236/reference_footer.cjs dist/2.23.6 core && node tests/v2236/reference_footer.cjs dist/2.23.6 complete && node tests/v2235/sister_placement.cjs dist/2.23.6 core && node tests/v2235/sister_placement.cjs dist/2.23.6 complete && node tests/v2234/analysis_reads.cjs dist/2.23.6 core && node tests/v2234/analysis_reads.cjs dist/2.23.6 complete && node tests/v2233/applied_count.cjs dist/2.23.6 core && node tests/v2233/applied_count.cjs dist/2.23.6 complete && node tests/v223/run.cjs dist/2.23.6 && node tests/v2238_final.cjs dist/2.23.8 core && node tests/v2238_final.cjs dist/2.23.8 complete && node tests/v2239_integrated/run.cjs && node tests/v22391_talk.cjs dist/2.23.9.1",
+    "test": "node tests/v23_release/run.cjs",
     "test:directed": "node tests/v2222/run_all.cjs",
     "test:focused": "node tests/v2222/infobox_regression.cjs",
     "test:complex": "node tests/v2222/legacy_regression.cjs",
@@ -27,8 +27,8 @@
     "test:dependencies": "python3 scripts/setup_test_dependencies.py --check",
     "setup:test-dependencies": "python3 scripts/setup_test_dependencies.py",
     "test:integrity": "node tests/v2217/run_all.cjs",
-    "build": "node scripts/build_v22391.cjs",
-    "build:index": "python3 scripts/build_delivery_v2238_final.py",
+    "build": "node scripts/build_v23_release.cjs",
+    "build:index": "python3 scripts/build_delivery_v23_release.py",
     "test:previous2130": "node tests/v2130/run_all.cjs",
     "test:previous": "node tests/run_all.cjs",
     "test:previous261": "node tests/v261/run_all.cjs",
@@ -78,9 +78,9 @@
     "test:native-syntax": "node tests/v2220/native_syntax_cases.cjs && node tests/v2220/native_syntax_compatibility.cjs",
     "test:categories": "node tests/v2222/layout_inference.cjs",
     "test:previous2220": "node tests/v2220/run_all.cjs",
-    "build:current": "node scripts/build_v22391.cjs",
+    "build:current": "node scripts/build_v23_release.cjs",
     "test:current": "npm test",
-    "test:current:ui": "node tests/v2222/ui_metadata.cjs",
+    "test:current:ui": "node tests/v23_release/browser.cjs",
     "test:previous2221": "node tests/v2221/run_all.cjs",
     "build:hotfix": "node scripts/build_hotfix_v22222.cjs",
     "test:previous22222": "node tests/hotfix22222.cjs && node tests/hotfix22222.cjs dist/2.22.2.2 complete && node tests/hotfix22222_bootstrap.cjs",
@@ -92,7 +92,8 @@
     "test:presave:2235": "python3 scripts/check_v2235_presave.py",
     "test:presave:2236": "python3 scripts/check_v2236_presave.py",
     "test:2239": "node tests/v2239_integrated/run.cjs",
-    "test:22391": "node tests/v22391_talk.cjs dist/2.23.9.1 && node tests/v22391_talk.cjs dist/2.23.9.1 complete"
+    "test:22391": "node tests/v22391_talk.cjs dist/2.23.9.1 && node tests/v22391_talk.cjs dist/2.23.9.1 complete",
+    "test:2239:historical": "node tests/v2236/reference_footer.cjs dist/2.23.6 core && node tests/v2236/reference_footer.cjs dist/2.23.6 complete && node tests/v2235/sister_placement.cjs dist/2.23.6 core && node tests/v2235/sister_placement.cjs dist/2.23.6 complete && node tests/v2234/analysis_reads.cjs dist/2.23.6 core && node tests/v2234/analysis_reads.cjs dist/2.23.6 complete && node tests/v2233/applied_count.cjs dist/2.23.6 core && node tests/v2233/applied_count.cjs dist/2.23.6 complete && node tests/v223/run.cjs dist/2.23.6 && node tests/v2238_final.cjs dist/2.23.8 core && node tests/v2238_final.cjs dist/2.23.8 complete && node tests/v2239_integrated/run.cjs && node tests/v22391_talk.cjs dist/2.23.9.1"
   },
-  "distributionRevision": "2.23.9.1"
+  "distributionRevision": "2.3"
 }
