@@ -1,6 +1,6 @@
 {
   "name": "revisawiki",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "private": true,
   "description": "Revisão de wikitexto da Wikipédia em português",
   "license": "CC-BY-SA-4.0",
@@ -13,7 +13,8 @@
     "terser": "5.51.2"
   },
   "scripts": {
-    "test": "node tests/v25_release/run.cjs",
+    "test": "npm run test:251",
+    "test:previous25": "node tests/v25_release/run.cjs",
     "test:directed": "node tests/v2222/run_all.cjs",
     "test:focused": "node tests/v2222/infobox_regression.cjs",
     "test:complex": "node tests/v2222/legacy_regression.cjs",
@@ -27,8 +28,8 @@
     "test:dependencies": "python3 scripts/setup_test_dependencies.py --check",
     "setup:test-dependencies": "python3 scripts/setup_test_dependencies.py",
     "test:integrity": "node tests/v2217/run_all.cjs",
-    "build": "node scripts/build_v23_release.cjs --version=2.5",
-    "build:index": "python3 scripts/build_delivery_v23_release.py --version 2.5",
+    "build": "node scripts/build_v251.cjs",
+    "build:index": "python3 scripts/build_delivery_v23_release.py --version 2.5.1",
     "test:previous2130": "node tests/v2130/run_all.cjs",
     "test:previous": "node tests/run_all.cjs",
     "test:previous261": "node tests/v261/run_all.cjs",
@@ -78,7 +79,9 @@
     "test:native-syntax": "node tests/v2220/native_syntax_cases.cjs && node tests/v2220/native_syntax_compatibility.cjs",
     "test:categories": "node tests/v2222/layout_inference.cjs",
     "test:previous2220": "node tests/v2220/run_all.cjs",
-    "build:current": "node scripts/build_v23_release.cjs --version=2.5",
+    "build:251": "node scripts/build_v251.cjs",
+    "test:251": "node tests/v251/references.cjs && node tests/v251/syntax.cjs && node tests/v251/layout.cjs && node tests/v251/archive.cjs dist/2.5.1 && node tests/v251/archive.cjs dist/2.5.1 complete",
+    "build:current": "node scripts/build_v251.cjs",
     "test:current": "npm test",
     "test:current:ui": "node tests/v23_release/browser.cjs",
     "test:previous2221": "node tests/v2221/run_all.cjs",
@@ -96,5 +99,5 @@
     "test:2239:historical": "node tests/v2236/reference_footer.cjs dist/2.23.6 core && node tests/v2236/reference_footer.cjs dist/2.23.6 complete && node tests/v2235/sister_placement.cjs dist/2.23.6 core && node tests/v2235/sister_placement.cjs dist/2.23.6 complete && node tests/v2234/analysis_reads.cjs dist/2.23.6 core && node tests/v2234/analysis_reads.cjs dist/2.23.6 complete && node tests/v2233/applied_count.cjs dist/2.23.6 core && node tests/v2233/applied_count.cjs dist/2.23.6 complete && node tests/v223/run.cjs dist/2.23.6 && node tests/v2238_final.cjs dist/2.23.8 core && node tests/v2238_final.cjs dist/2.23.8 complete && node tests/v2239_integrated/run.cjs && node tests/v22391_talk.cjs dist/2.23.9.1",
     "test:2.4.3": "node tests/v243/release.cjs"
   },
-  "distributionRevision": "2.5"
+  "distributionRevision": "2.5.1"
 }

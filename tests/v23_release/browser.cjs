@@ -14,24 +14,26 @@ function replaceOnce(before, after) {
 
 replaceOnce(
     "const optionalReadDeadline = manifest.version === '2.23.9' || manifest.baseVersion === '2.23.9';",
-    "assert(['2.3','2.4','2.4.1','2.4.2','2.4.3','2.5'].includes(manifest.version)); const optionalReadDeadline = true;"
+    "assert(['2.3','2.4','2.4.1','2.4.2','2.4.3','2.5','2.5.1'].includes(manifest.version)); const optionalReadDeadline = true; const stagedArchiveProgress = manifest.version === '2.5.1';"
 );
 replaceOnce("const archiveFeedback = ['2.23.8', '2.23.9'].includes(manifest.version);", 'const archiveFeedback = true;');
 replaceOnce("parameters.prop !== 'imageinfo' || !parameters.titles?.startsWith('Portal:')",
     "parameters.action !== 'query' || !parameters.titles?.startsWith('Portal:')");
 code = code.replaceAll("'Buscar cópias arquivadas'", "'Arquivar referências'");
-replaceOnce("await archiveStatus() === 'Buscando cópias arquivadas…'", "await archiveStatus() === 'Referências consultadas 0 de 1'");
+replaceOnce("await archiveStatus() === 'Buscando cópias arquivadas…'", "(stagedArchiveProgress ? (await archiveStatus()).startsWith('Referências consultadas 0 de 1 · Consultando') : await archiveStatus() === 'Referências consultadas 0 de 1')");
 
 replaceOnce(
     "else if (['adjust', 'adjust-busy'].includes(flow) || flow.startsWith('stall-destination')) draft = refAndImage;",
     String.raw`else if (['adjust', 'adjust-busy'].includes(flow) || flow.startsWith('stall-destination')) {
         draft = refAndImage;
-        if (manifest.version === '2.5' && flow.startsWith('stall-destination')) {
+        if (['2.5','2.5.1'].includes(manifest.version) && flow.startsWith('stall-destination')) {
             draft = '{{Info/Aeroporto/Wikidata}}\n' + draft + '\n[[Categoria:Aeroportos do Japão]]\n';
         }
     }`
 );
 
+replaceOnce("'Nenhuma referência pôde ser consultada neste rascunho.'",
+    "stagedArchiveProgress ? 'Nenhuma referência elegível para arquivamento neste rascunho.' : 'Nenhuma referência pôde ser consultada neste rascunho.'");
 const marker = "            check(await source() === correct, 'The conversation is preserved exactly');";
 replaceOnce(marker, marker + String.raw`
             const malformed = '{{PD}}\n{{Marca de projeto|Ciência da computação|?}}\n';

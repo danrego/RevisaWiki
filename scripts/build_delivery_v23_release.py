@@ -16,7 +16,7 @@ def build(runtime, receipt_dir, qa_file, version=VERSION):
     inputs = ROOT / 'docs' / 'release-inputs' / version
     output = ROOT / 'dist' / version
     docs = ROOT / 'docs' / version
-    base_version = {'2.5': '2.4.3', '2.4.3': '2.4.2', '2.4.2': '2.4.1', '2.4.1': '2.4'}.get(version, '2.23.9.1')
+    base_version = {'2.5.1': '2.5', '2.5': '2.4.3', '2.4.3': '2.4.2', '2.4.2': '2.4.1', '2.4.1': '2.4'}.get(version, '2.23.9.1')
     base_stem = base_version.replace('.', '_')
     base = ROOT / 'dist' / base_version
     doc_base_version = '2.3' if version == '2.4' else base_version
@@ -29,7 +29,7 @@ def build(runtime, receipt_dir, qa_file, version=VERSION):
     digest, manifest = validate(runtime, presave, qa, version=version, gate='check_v23_release_presave.py')
     assert 'testBuild' not in manifest
     assert manifest['baseVersion'] == base_version
-    if version == '2.5':
+    if version in ('2.5', '2.5.1'):
         assert presave['version'] == version and presave['kind'] == 'native-installable-script-pre-save'
         for name, entry in presave['scripts'].items():
             original = (runtime / name).read_bytes()
@@ -95,7 +95,7 @@ def build(runtime, receipt_dir, qa_file, version=VERSION):
 
     copies = []
     inherited_copies = strict_json((base / 'MANIFESTO.json').read_bytes())['copyPayloads']
-    if version == '2.5':
+    if version in ('2.5', '2.5.1'):
         runtime_order = [row['file'] for row in manifest['installation'] if row['role'] != 'complete']
         installed_names = [row['file'].replace(base_stem, stem) for row in inherited_copies
                            if not row['file'].endswith('.wiki')]
@@ -137,6 +137,6 @@ if __name__ == '__main__':
     parser.add_argument('runtime', type=Path)
     parser.add_argument('presave', type=Path)
     parser.add_argument('qa', type=Path)
-    parser.add_argument('--version', choices=('2.3', '2.4', '2.4.1', '2.4.2', '2.4.3', '2.5'), default=VERSION)
+    parser.add_argument('--version', choices=('2.3', '2.4', '2.4.1', '2.4.2', '2.4.3', '2.5', '2.5.1'), default=VERSION)
     args = parser.parse_args()
     build(args.runtime, args.presave, args.qa, args.version)
