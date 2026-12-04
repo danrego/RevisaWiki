@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 
 const runtime = path.resolve(process.argv[2] || 'dist/2.4');
 const manifest = require(path.join(runtime, 'MANIFESTO_RUNTIME.json'));
-assert.equal(manifest.version, '2.4');
+assert(['2.4', '2.4.1', '2.4.2', '2.4.3'].includes(manifest.version));
 
 function run(test, ...args) {
     const result = spawnSync(process.execPath, [path.resolve(__dirname, test), ...args], {stdio:'inherit'});
@@ -15,7 +15,7 @@ function run(test, ...args) {
 }
 
 for (const mode of ['core', 'complete']) {
-    const filename = 'RevisaWiki_v2_4' + (mode === 'complete' ? '_completo' : '') + '.js';
+    const filename = 'RevisaWiki_v' + manifest.version.replaceAll('.', '_') + (mode === 'complete' ? '_completo' : '') + '.js';
     const runtimeFile = path.join(runtime, filename);
     for (const test of ['performance', 'archive', 'discussion', 'infoboxes']) {
         run('../v23_release/' + test + '.cjs', runtime, mode);

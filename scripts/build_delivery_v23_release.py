@@ -10,17 +10,16 @@ from check_v223_presave import pin
 from check_v23_release_presave import VERSION
 from check_wiki_presave_v2222 import strict_json
 
-BASE_VERSION = '2.23.9.1'
-BASE_STEM = BASE_VERSION.replace('.', '_')
-BASE = ROOT / 'dist' / BASE_VERSION
-
 
 def build(runtime, receipt_dir, qa_file, version=VERSION):
     stem = version.replace('.', '_')
     inputs = ROOT / 'docs' / 'release-inputs' / version
     output = ROOT / 'dist' / version
     docs = ROOT / 'docs' / version
-    doc_base_version = '2.3' if version == '2.4' else BASE_VERSION
+    base_version = {'2.5': '2.4.3', '2.4.3': '2.4.2', '2.4.2': '2.4.1', '2.4.1': '2.4'}.get(version, '2.23.9.1')
+    base_stem = base_version.replace('.', '_')
+    base = ROOT / 'dist' / base_version
+    doc_base_version = '2.3' if version == '2.4' else base_version
     if output.exists() or docs.exists():
         raise FileExistsError('Choose fresh release directories')
 
@@ -29,7 +28,19 @@ def build(runtime, receipt_dir, qa_file, version=VERSION):
     presave, qa = strict_json(presave_raw), strict_json(qa_raw)
     digest, manifest = validate(runtime, presave, qa, version=version, gate='check_v23_release_presave.py')
     assert 'testBuild' not in manifest
-    assert manifest['baseVersion'] == BASE_VERSION
+    assert manifest['baseVersion'] == base_version
+    if version == '2.5':
+        assert presave['version'] == version and presave['kind'] == 'native-installable-script-pre-save'
+        for name, entry in presave['scripts'].items():
+            original = (runtime / name).read_bytes()
+            accepted = [pin(original)]
+            if original.endswith(b'\n'):
+                accepted.append(pin(original[:-1]))
+            assert entry['nativeOutput'] in accepted, name
+            assert entry['contentModel'] == ('wikitext' if name.endswith('.json') else 'javascript'), name
+            if name.endswith('.json'):
+                assert entry['nativeJsonModel']['contentModel'] == 'json', name
+                assert entry['nativeJsonModel']['canonicalDataPreserved'] is True, name
     assert {row['browser'] for row in qa['browserChecks']} == {'Firefox', 'Chrome'}
     assert all(row['interfaceChecks'] and row['startupChecks'] and row['draftsApplied'] and
                row['preservationFindings'] == 0 for row in qa['browserChecks'])
@@ -80,12 +91,18 @@ def build(runtime, receipt_dir, qa_file, version=VERSION):
     write(report_name, '\n'.join(report), True)
 
     for name in ('LICENSE', 'THIRD_PARTY_NOTICES_2_22_2.md'):
-        write(name, (BASE / name).read_bytes())
+        write(name, (base / name).read_bytes())
 
     copies = []
-    for row in strict_json((BASE / 'MANIFESTO.json').read_bytes())['copyPayloads']:
-        name = row['file'].replace(BASE_STEM, stem)
-        copies.append({**row, 'file': name, 'editSummary': row['editSummary'].replace(BASE_VERSION, version),
+    inherited_copies = strict_json((base / 'MANIFESTO.json').read_bytes())['copyPayloads']
+    if version == '2.5':
+        runtime_order = [row['file'] for row in manifest['installation'] if row['role'] != 'complete']
+        installed_names = [row['file'].replace(base_stem, stem) for row in inherited_copies
+                           if not row['file'].endswith('.wiki')]
+        assert installed_names == runtime_order
+    for row in inherited_copies:
+        name = row['file'].replace(base_stem, stem)
+        copies.append({**row, 'file': name, 'editSummary': row['editSummary'].replace(base_version, version),
                        **pin((output / name).read_bytes())})
     index = [
         f'# RevisaWiki {version}', '',
@@ -102,7 +119,7 @@ def build(runtime, receipt_dir, qa_file, version=VERSION):
     files = {file.relative_to(output).as_posix(): pin(file.read_bytes())
              for file in sorted(output.rglob('*')) if file.is_file()}
     write('MANIFESTO.json', json_bytes({
-        'version': version, 'distributionRevision': version, 'baseVersion': BASE_VERSION,
+        'version': version, 'distributionRevision': version, 'baseVersion': base_version,
         'validationScope': 'editor-references-performance-infoboxes-portals-and-archive', 'releaseGatesPassed': True,
         'runtimeManifestSha256': digest, 'qaSha256': pin(qa_raw)['sha256'],
         'copyPayloads': copies, 'files': files, 'wikipediaWrites': 0,
@@ -120,6 +137,6 @@ if __name__ == '__main__':
     parser.add_argument('runtime', type=Path)
     parser.add_argument('presave', type=Path)
     parser.add_argument('qa', type=Path)
-    parser.add_argument('--version', choices=('2.3', '2.4'), default=VERSION)
+    parser.add_argument('--version', choices=('2.3', '2.4', '2.4.1', '2.4.2', '2.4.3', '2.5'), default=VERSION)
     args = parser.parse_args()
     build(args.runtime, args.presave, args.qa, args.version)

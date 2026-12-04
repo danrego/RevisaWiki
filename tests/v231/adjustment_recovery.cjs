@@ -30,24 +30,32 @@ function replace(from, to) {
     assert.equal(code.split(from).length, 2, from);
     code = code.replace(from, () => to);
 }
-const template = 'let i=citation(a.text,cfg,bump,warn);';
-const cleanup = 'const M=stage(N.restore(A),(bump,warn)=>v219FinalLocalCleanup(N.restore(A),cfg,bump));';
-if (id === 'late-writer-exception' || id === 'fatal-interruption') {
-    replace(cleanup, 'const M=stage(N.restore(A),(bump,warn)=>{' +
-        'bump("fixtureDiscardedUpdate");const error=new Error("Simulated cleanup exception");' +
-        (id === 'fatal-interruption' ? 'error.noFallback=true;' : '') + 'throw error;});');
+function unique(pattern) {
+    const matches = [...code.matchAll(pattern)];
+    assert.equal(matches.length, 1, String(pattern));
+    return matches[0];
+}
+if (['late-writer-exception', 'fatal-interruption', 'rejected-candidate'].includes(id)) {
+    const [cleanup, variable, start, bump, warn, expression] = unique(
+        /const (\w+)=stage\((\w+\.restore\(\w+\)),\((\w+),(\w+)\)=>(v219FinalLocalCleanup\(\2,cfg,\3\))\);/g);
+    if (id === 'rejected-candidate') {
+        replace(cleanup, cleanup.replace(expression, 'cfg.citationRepairs!==false?' + expression +
+            '.replace("example.org/fonte","example.org/incorreto"):' + expression));
+    } else {
+        replace(cleanup, 'const ' + variable + '=stage(' + start + ',(' + bump + ',' + warn + ')=>{' +
+            bump + '("fixtureDiscardedUpdate");const error=new Error("Simulated cleanup exception");' +
+            (id === 'fatal-interruption' ? 'error.noFallback=true;' : '') + 'throw error;});');
+    }
 }
 if (id === 'template-writer-exception') {
-    replace(template, 'if(a.text.includes("Citação isolada")){bump("fixtureDiscardedUpdate");throw Error("Simulated isolated template exception");}' + template);
-}
-if (id === 'rejected-candidate') {
-    replace(cleanup, cleanup.replace('=>v219FinalLocalCleanup(N.restore(A),cfg,bump)',
-        '=>cfg.citationRepairs!==false?v219FinalLocalCleanup(N.restore(A),cfg,bump).replace("example.org/fonte","example.org/incorreto"):v219FinalLocalCleanup(N.restore(A),cfg,bump)'));
+    const [template, , entry, bump] = unique(/let (\w+)=citation\((\w+)\.text,cfg,(\w+),\w+\);/g);
+    replace(template, 'if(' + entry + '.text.includes("Citação isolada")){' + bump +
+        '("fixtureDiscardedUpdate");throw Error("Simulated isolated template exception");}' + template);
 }
 if (id === 'count-exception') {
-    const counter = complete ? 'bh' : 'Ch';
-    replace(`return v231AdjustmentCount(e,t,${counter})`,
-        'return v231AdjustmentCount(e,t,()=>{throw Error("Simulated count exception")})');
+    const [call, job, result] = unique(/return v231AdjustmentCount\((\w+),(\w+),\w+\)/g);
+    replace(call, 'return v231AdjustmentCount(' + job + ',' + result +
+        ',()=>{throw Error("Simulated count exception")})');
 }
 const loaded = new Module(core, module);
 loaded.filename = core;

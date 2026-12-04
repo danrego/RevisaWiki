@@ -14,13 +14,23 @@ function replaceOnce(before, after) {
 
 replaceOnce(
     "const optionalReadDeadline = manifest.version === '2.23.9' || manifest.baseVersion === '2.23.9';",
-    "assert(['2.3','2.4'].includes(manifest.version)); const optionalReadDeadline = true;"
+    "assert(['2.3','2.4','2.4.1','2.4.2','2.4.3','2.5'].includes(manifest.version)); const optionalReadDeadline = true;"
 );
 replaceOnce("const archiveFeedback = ['2.23.8', '2.23.9'].includes(manifest.version);", 'const archiveFeedback = true;');
 replaceOnce("parameters.prop !== 'imageinfo' || !parameters.titles?.startsWith('Portal:')",
     "parameters.action !== 'query' || !parameters.titles?.startsWith('Portal:')");
 code = code.replaceAll("'Buscar cópias arquivadas'", "'Arquivar referências'");
 replaceOnce("await archiveStatus() === 'Buscando cópias arquivadas…'", "await archiveStatus() === 'Referências consultadas 0 de 1'");
+
+replaceOnce(
+    "else if (['adjust', 'adjust-busy'].includes(flow) || flow.startsWith('stall-destination')) draft = refAndImage;",
+    String.raw`else if (['adjust', 'adjust-busy'].includes(flow) || flow.startsWith('stall-destination')) {
+        draft = refAndImage;
+        if (manifest.version === '2.5' && flow.startsWith('stall-destination')) {
+            draft = '{{Info/Aeroporto/Wikidata}}\n' + draft + '\n[[Categoria:Aeroportos do Japão]]\n';
+        }
+    }`
+);
 
 const marker = "            check(await source() === correct, 'The conversation is preserved exactly');";
 replaceOnce(marker, marker + String.raw`

@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const runtime = path.resolve(process.argv[2]);
-const api = require(path.join(runtime, 'RevisaWiki_v2_4' + (process.argv[3] === 'complete' ? '_completo' : '') + '.js'));
+const version = require(path.join(runtime, 'MANIFESTO_RUNTIME.json')).version;
+const api = require(path.join(runtime, 'RevisaWiki_v' + version.replaceAll('.', '_') + (process.argv[3] === 'complete' ? '_completo' : '') + '.js'));
 const markdown = fs.readFileSync(path.resolve(__dirname, '../../docs/release-inputs/2.4/demonstracao.md'), 'utf8');
 const examples = markdown.split(/^## /m).slice(1);
 const options = api.v210SerializableOptions(api.pageContextOptions({

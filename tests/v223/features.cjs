@@ -134,7 +134,7 @@ for (const [id, before, after] of imageCases) {
     tally('images', id + ' unrelated edit stopped', api.v223CaptionProof(before, after + 'X', p, cfg), false);
     if (['miniatura', 'gallery'].includes(id)) {
         const applied = calculate(before);
-        const expected = version === '2.4' && id === 'gallery' ? after.replace('\nFile:','\nFicheiro:') : after;
+        const expected = ['2.4', '2.4.1', '2.4.2', '2.4.3'].includes(version) && id === 'gallery' ? after.replace('\nFile:','\nFicheiro:') : after;
         tally('images', id + ' actual action', applied.text, expected);
         equalSafety(before, applied.text, id);
     }

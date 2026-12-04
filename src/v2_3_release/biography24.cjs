@@ -378,7 +378,7 @@ function v24BioNativeBox(raw, source, cfg) {
         for (const role of [0,1]) {
             const field = v24BioUniqueRole(fields, person[1], role);
             const date = field && /\d{4}/.test(field.value) && v24BioDateCell(field.value);
-            if (date?.date.count && !date.date.text.includes('|') && date.date.stamp) {
+            if (date?.date?.count && !date.date.text.includes('|') && date.date.stamp) {
                 edit(field.valueStart + date.start, field.valueStart + date.end, date.date.text, date.date.count);
             }
             const location = locations[role], peer = peerEvents[role];

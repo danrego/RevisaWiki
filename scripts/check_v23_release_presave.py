@@ -53,6 +53,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runtime', type=Path)
     parser.add_argument('receipt_dir', type=Path)
-    parser.add_argument('--version', choices=('2.3', '2.4'), default=VERSION)
+    parser.add_argument('--version', choices=('2.3', '2.4', '2.4.1', '2.4.2', '2.4.3', '2.5'), default=VERSION)
     args = parser.parse_args()
     run(args.runtime, args.receipt_dir, args.version)

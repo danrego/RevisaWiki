@@ -37,6 +37,7 @@ for (const [url, file] of Object.entries(nativeSources)) {
     assert.equal(raw.length, manifest.files[file].bytes);
     assert.equal(createHash('sha256').update(raw).digest('hex'), manifest.files[file].sha256);
     const code = raw.toString()
+        .replace(/((?:host|root\.location\??\.hostname|\(root\.location\?\.hostname\|\|root\.mw\.config\?\.get\("wgServerName"\)\))\s*!==\s*)"pt\.wikipedia\.org"/g, '$1"127.0.0.1"')
         .replaceAll("host!=='pt.wikipedia.org'", "host!=='127.0.0.1'")
         .replaceAll("(root.location?.hostname||root.mw.config?.get('wgServerName'))!=='pt.wikipedia.org'",
             "(root.location?.hostname||root.mw.config?.get('wgServerName'))!=='127.0.0.1'")

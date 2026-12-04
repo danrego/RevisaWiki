@@ -1,0 +1,75 @@
+{
+  "version": "2.5",
+  "status": "passed",
+  "runtimeManifestSha256": "4fec948ffae8937462dab51d8c52a0275b8677d730c9d98dfaebae35b6c4e4f1",
+  "wikipediaWrites": 0,
+  "coreAndComplete": true,
+  "historicalRegressions": true,
+  "corpusArticles": 25000,
+  "wholeArticleRuns": 145,
+  "wholeArticleResults": {
+    "accepted": 145,
+    "protected": 0
+  },
+  "history": {
+    "round10-split": {
+      "cases": 1606,
+      "expectedReaderChanges": 1
+    },
+    "round11-split": {
+      "cases": 3018,
+      "expectedReaderChanges": 0
+    },
+    "all-split": {
+      "routes": 147,
+      "realCases": 397,
+      "regressions": 0,
+      "exceptions": 0,
+      "reachedDestination": 48
+    },
+    "round10-complete": {
+      "cases": 1606,
+      "expectedReaderChanges": 1
+    },
+    "round11-complete": {
+      "cases": 3018,
+      "expectedReaderChanges": 0
+    },
+    "all-complete": {
+      "routes": 147,
+      "realCases": 397,
+      "regressions": 0,
+      "exceptions": 0,
+      "reachedDestination": 48
+    }
+  },
+  "browserChecks": [
+    {
+      "browser": "Chrome",
+      "version": "158.0.8127.108",
+      "interfaceChecks": 63,
+      "startupChecks": 54,
+      "largeDrafts": 10,
+      "draftsApplied": 10,
+      "benchCasesWithoutResult": 1,
+      "preservationFindings": 0
+    },
+    {
+      "browser": "Firefox",
+      "version": "161.0.1",
+      "interfaceChecks": 63,
+      "startupChecks": 54,
+      "largeDrafts": 10,
+      "draftsApplied": 9,
+      "benchCasesWithoutResult": 2,
+      "preservationFindings": 0
+    }
+  ],
+  "publicNotes": [
+    "Os 25.000 textos congelados de infocaixas passaram pela mesma rotina nos dois formatos, com resultados e contagens iguais entre os formatos.",
+    "Cada formato repetiu 397 casos históricos de importação e 4.624 casos de parâmetros. Em uma infocaixa de ponte, a expectativa antiga mudou para o campo lido pela predefinição.",
+    "Concluíram 145 de 145 execuções integrais em revisões reais. As regressões incluíram bancos de referências, listas independentes, campos concorrentes e variantes ambíguas.",
+    "Um rascunho com marcação complexa continuou muito lento. O ensaio de cancelamento no Chrome preservou o texto e o resumo. O ensaio anterior no Firefox atingiu o prazo da automação.",
+    "As duas montagens do pacote produziram os mesmos arquivos. Firefox e Chrome verificaram a inicialização, o editor e a preservação durante o ajuste."
+  ]
+}

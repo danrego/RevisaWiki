@@ -61,7 +61,7 @@
             offset+=line.length;
         }
         cells.sort((a,b)=>a.start-b.start);
-        const closers={'"':[], '”':[], '»':[]};
+        const closers={'"':[], '”':[], '»':[], '“':[]};
         for(let at=0;at<view.length;){const attribute=attributes.get(at);if(attribute){at=attribute.end;continue;}
             const tag=v24SyntaxTag(view,at);if(tag){at=tag.end;continue;}
             if(Object.hasOwn(closers,view[at]))closers[view[at]].push(at);at++;

@@ -17,14 +17,14 @@ script = script.slice(0,start) + String.raw`
     const filters = process.env.RW_FINAL_BROWSER_CASES?.split(',');
     for (const [index, draft] of longDrafts.entries()) if (!filters || filters.includes(draft.key)) await test('saved-' + draft.key, async () => {
         console.log(JSON.stringify({event:'starting',key:draft.key}));
-        await load('long-adjust', { title: draft.title, draft: String(index), watch: '1' });
+        await load('long-adjust', { title: draft.title, draft: String(index), watch: '1', bundle: process.env.RW_LARGE_MODE || 'core' });
         check(sha(await source()) === draft.sha256, 'Frozen input');
         await driver.evaluate('__rw219UI.startTrace()');
         await click('.ajg-run');
         let timedOut = false;
         try{
             await wait('!RevisaWiki.processing.active && __rw219UI.measure.jobs.length>0',
-                'Browser completed large saved draft', 75000);
+                'Browser completed large saved draft', Number(process.env.RW_LARGE_WAIT_MS) || 75000);
         }catch (error) {
             if(!String(error.message).startsWith('Browser completed large saved draft'))throw error;
             timedOut = true;
