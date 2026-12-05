@@ -14,7 +14,7 @@ function replaceOnce(before, after) {
 
 replaceOnce(
     "const optionalReadDeadline = manifest.version === '2.23.9' || manifest.baseVersion === '2.23.9';",
-    "assert(['2.3','2.4','2.4.1','2.4.2','2.4.3','2.5','2.5.1'].includes(manifest.version)); const optionalReadDeadline = true; const stagedArchiveProgress = manifest.version === '2.5.1';"
+    "assert(['2.3','2.4','2.4.1','2.4.2','2.4.3','2.5','2.5.1','2.6'].includes(manifest.version)); const optionalReadDeadline = true; const stagedArchiveProgress = ['2.5.1','2.6'].includes(manifest.version);"
 );
 replaceOnce("const archiveFeedback = ['2.23.8', '2.23.9'].includes(manifest.version);", 'const archiveFeedback = true;');
 replaceOnce("parameters.prop !== 'imageinfo' || !parameters.titles?.startsWith('Portal:')",
@@ -26,7 +26,7 @@ replaceOnce(
     "else if (['adjust', 'adjust-busy'].includes(flow) || flow.startsWith('stall-destination')) draft = refAndImage;",
     String.raw`else if (['adjust', 'adjust-busy'].includes(flow) || flow.startsWith('stall-destination')) {
         draft = refAndImage;
-        if (['2.5','2.5.1'].includes(manifest.version) && flow.startsWith('stall-destination')) {
+        if (['2.5','2.5.1','2.6'].includes(manifest.version) && flow.startsWith('stall-destination')) {
             draft = '{{Info/Aeroporto/Wikidata}}\n' + draft + '\n[[Categoria:Aeroportos do Japão]]\n';
         }
     }`
@@ -49,6 +49,28 @@ replaceOnce(marker, marker + String.raw`
                 'Malformed project starts with its quality slot before deduplicated addition');
             check(await summary() === '{{Marca de projeto}}', 'Talk summary lists just the changed header');
 `);
+
+const testMarker = "    const longDraftResults = [];";
+replaceOnce(testMarker, String.raw`
+    if (manifest.version === '2.6') await test('count-belongs-to-current-click', async () => {
+        await load('adjust');
+        const before = await source();
+        await click('.ajg-run');
+        await wait('!RevisaWiki.processing.active&&__rw219UI.read()!==' + JSON.stringify(before) +
+            '&&!document.querySelector(".ajg-result-count").hidden', 'Adjusted draft and count');
+        const after = await source();
+        await click('.ajg-run');
+        await wait('!RevisaWiki.processing.active&&document.querySelector(".ajg-status").textContent' +
+            '==="Nenhuma alteração automática aplicada."', 'Second click ends without changes');
+        check(await source() === after, 'Second pass retains the same bytes');
+        check(await read('document.querySelector(".ajg-result-count").hidden&&' +
+            '!document.querySelector(".ajg-result-count").textContent&&document.querySelector(".ajg-bytes").hidden'),
+            'Previous count and byte delta are cleared or hidden');
+        check(await read('!document.querySelector(".ajg-undo").disabled'), 'Latest adjustment can still be undone');
+        await click('.ajg-undo');
+        await wait('__rw219UI.read()===' + JSON.stringify(before), 'Undo retains the original draft');
+    });
+` + testMarker);
 
 const runner = new Module(filename, module);
 runner.filename = filename;
