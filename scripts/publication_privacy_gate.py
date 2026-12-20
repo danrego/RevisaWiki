@@ -271,6 +271,14 @@ APPROVED_RUNTIME_OBJECT_KEYS.update({
  'ab50aabae00452bcdae8ba1d09e9b1fcf39bcb7149fac940c7ea77aed2bc5827':{'bytes':2061684,'tokens':{'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
  '5b3f6c0e6a3de2ec3d3e679e5c18747922c07c1398725d807274d74a0ec99d25':{'bytes':7107865,'tokens':{'91d9e76f01c6f79c6e51863de4ae799613ac1027ea4587fc51c69bc990d3249d': 1, 'ffbfe426853ca74b959ba5f96b1be6132490f940a72da0905aa2168df997775b': 1}},
 })
+# The RC formatter emits a JavaScript property named "user", followed by
+# two local bindings. Bind that exact false positive to the reviewed runtime.
+APPROVED_RUNTIME_OBJECT_KEYS.update({
+ 'a8db05bbe318222fb50d5f2e598697ec1bd088e3a6d70f1d8c37a08974e848db':{
+  'bytes':1742783,
+  'tokens':{'a9e1c43d65202dcf11047203de759e48d742fe88e9bd64aede56c49a81716bc3':1},
+ },
+})
 # Exact fictional URL-userinfo fixtures exercise URL grammar without real accounts.
 # Only reviewed complete source bytes and exact fictional URL literals qualify.
 # Some authority-spoofing negatives use public hostnames as userinfo; no personal identity is present.
